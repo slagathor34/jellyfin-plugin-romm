@@ -131,3 +131,13 @@ test("recognises Jellyfin's synthetic gamepad key events and nothing else", () =
     }
     assert.equal(ui.isBridgeKeyEvent(null), false);
 });
+
+test('the link to RomM\'s token page is only ever an http(s) address the server sent', () => {
+    assert.equal(ui.tokensPageLink({ rommTokensUrl: 'https://games.example.org/client-api-tokens' }), 'https://games.example.org/client-api-tokens');
+    assert.equal(ui.tokensPageLink({ rommTokensUrl: 'http://romm.local/client-api-tokens' }), 'http://romm.local/client-api-tokens');
+    assert.equal(ui.tokensPageLink({ rommTokensUrl: 'javascript:alert(1)' }), null);
+    assert.equal(ui.tokensPageLink({ rommTokensUrl: '//evil.example/x' }), null);
+    assert.equal(ui.tokensPageLink({ rommTokensUrl: null }), null);
+    assert.equal(ui.tokensPageLink({}), null);
+    assert.equal(ui.tokensPageLink(null), null);
+});

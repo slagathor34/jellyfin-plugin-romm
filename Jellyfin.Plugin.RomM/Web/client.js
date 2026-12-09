@@ -225,10 +225,23 @@
             '<h2 id="romm-link-title" style="margin:0 0 12px;font-size:20px">Link your RomM account</h2>' +
             '<p style="margin:0 0 8px">Your saves are kept in your own RomM account. Link it once:</p>' +
             '<ol style="margin:0 0 12px;padding-left:20px">' +
-            '<li>Open RomM and go to your profile, <b>Client API tokens</b>.</li>' +
+            '<li id="romm-link-step1">Open RomM and go to your profile, <b>Client API tokens</b>.</li>' +
             '<li>Create a token with the scopes <code>roms.read platforms.read assets.read assets.write firmware.read me.read</code>.</li>' +
             '<li>Choose <b>Pair</b> on that token and type the code below (it works once and expires quickly).</li>' +
             '</ol>';
+        var tokensPage = GamesUi.tokensPageLink(account);
+        if (tokensPage) {
+            var step1 = box.querySelector('#romm-link-step1');
+            step1.textContent = '';
+            var open = document.createElement('a');
+            open.href = tokensPage;
+            open.target = '_blank';
+            open.rel = 'noopener noreferrer';
+            open.textContent = 'Open your Client API tokens page in RomM';
+            open.style.cssText = 'color:#f2a93b;font-weight:700;';
+            step1.appendChild(open);
+            step1.appendChild(document.createTextNode(' (signed in to RomM as yourself).'));
+        }
         var input = document.createElement('input');
         input.type = 'text';
         input.autocomplete = 'off';
@@ -389,6 +402,11 @@
         },
 
         /** True for the synthetic key events Jellyfin's gamepad bridge raises (key "GamepadA", "GamepadB", ...). */
+        tokensPageLink: function (account) {
+            var url = account && account.rommTokensUrl;
+            return typeof url === 'string' && /^https?:\/\/[^/]/i.test(url) ? url : null;
+        },
+
         isBridgeKeyEvent: function (event) {
             return !!event && typeof event.key === 'string' && event.key.indexOf('Gamepad') === 0;
         },

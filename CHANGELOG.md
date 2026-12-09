@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow `build.yaml`.
 
+## [0.2.2.0] - 2026-12-08
+
+### Added
+
+- Setting "RomM address for people" (optional): when set, the "Link your RomM account" dialog shows a link that
+  opens the person's Client API tokens page in RomM (`/client-api-tokens`). `GET /RomM/Account` returns it as
+  `rommTokensUrl` (http(s) only).
+
+### Fixed
+
+- The settings page still showed the "RomM public URL" field that 0.2.1.0 had stopped using, and its intro still
+  said everybody shares one RomM account.
+
 ## [0.2.1.0] - 2026-12-08
 
 First public release.

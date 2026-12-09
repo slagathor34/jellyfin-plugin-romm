@@ -46,7 +46,7 @@ public class RommClientTests
         var fresh = new PluginConfiguration();
 
         Assert.Equal(string.Empty, fresh.RommUrl);
-        Assert.Null(typeof(PluginConfiguration).GetProperty("RommPublicUrl"));
+        Assert.Equal(string.Empty, fresh.RommPublicUrl);
     }
 
     [Theory]

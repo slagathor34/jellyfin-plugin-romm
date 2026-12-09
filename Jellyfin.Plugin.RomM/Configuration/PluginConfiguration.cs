@@ -10,6 +10,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets RomM's URL as seen from the Jellyfin server, for example http://romm:8080. Empty until set.</summary>
     public string RommUrl { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets RomM's address as people open it in a browser; Play links to its token page. Optional.</summary>
+    public string RommPublicUrl { get; set; } = string.Empty;
+
     /// <summary>Gets or sets the one shared RomM account everybody plays as (saves and states are shared).</summary>
     public string RommUsername { get; set; } = "jellyfin";
 

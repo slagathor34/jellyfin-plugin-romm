@@ -52,8 +52,10 @@ public class RommAccountController : ControllerBase
         }
 
         var account = _store.Get(userId);
-        var allowShared = Plugin.Instance?.Configuration.AllowSharedAccount ?? true;
-        return Ok(new { linked = account is not null, rommUsername = account?.RommUsername, allowShared });
+        var config = Plugin.Instance?.Configuration;
+        var allowShared = config?.AllowSharedAccount ?? true;
+        var rommTokensUrl = RommPages.ClientTokens(config?.RommPublicUrl);
+        return Ok(new { linked = account is not null, rommUsername = account?.RommUsername, allowShared, rommTokensUrl });
     }
 
     /// <summary>Links the signed-in user's RomM account with a pair code made in RomM.</summary>

@@ -1,6 +1,6 @@
 # Jellyfin RomM plugin
 
-Last updated: 2026-12-08 05:48 PM PST
+Last updated: 2026-12-08 06:04 PM PST
 
 ![build](https://github.com/slagathor34/jellyfin-plugin-romm/actions/workflows/build.yaml/badge.svg) ![test](https://github.com/slagathor34/jellyfin-plugin-romm/actions/workflows/test.yaml/badge.svg) ![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)
 
@@ -51,7 +51,8 @@ web script makes the menus read as games:
 
 Each person links their own RomM account once, so their saves and save states live in their RomM account:
 
-1. In RomM: your profile, **Client API tokens**, create a token with the scopes
+1. In RomM: your profile, **Client API tokens** (the dialog links straight there when the setting "RomM address for
+   people" is filled in), create a token with the scopes
    `roms.read platforms.read assets.read assets.write firmware.read me.read`.
 2. Choose **Pair** on that token: RomM shows a short code (it works once and expires quickly).
 3. In Jellyfin, press Play on any game: the dialog asks for the code. Done; the game shows "Playing as <you>".
@@ -95,6 +96,7 @@ own plugin repository instead, run `scripts/package.sh <base-url>` and serve `ar
 | Setting | Default | Meaning |
 |---|---|---|
 | RomM URL | empty (required) | RomM as seen from the Jellyfin server, for example `http://romm:8080` |
+| RomM address for people | empty (optional) | RomM as people open it in a browser; the link dialog then opens their Client API tokens page directly |
 | RomM username / password | `jellyfin` / empty | The service account; the password is never sent back to the page |
 | Unlinked users play as the shared account | on | Off: everyone must link their own RomM account |
 | Library name / folder | `Games` / `/config/romm-library` | Absolute folder the plugin owns |
@@ -133,7 +135,7 @@ Layout, build and CI follow [jellyfin/jellyfin-plugin-template](https://github.c
   `scripts/requirements-jprm.txt`, installed into `artifacts/.jprm-venv`): `jprm plugin build` reads `build.yaml`
   and writes `romm_<version>.zip` (DLL + `meta.json`); `jprm repo add` updates `artifacts/repo/manifest.json`.
   Copy the live `manifest.json` into `artifacts/repo/` first to keep older versions listed.
-- **Tests:** xUnit v3, 246 tests, plus 22 `node --test` tests (client.js and player.js) for the web client's logic (`Jellyfin.Plugin.RomM.Tests/js/`), against real code: a real temp folder, real XML, a real `HttpClient` pipeline
+- **Tests:** xUnit v3, 258 tests, plus 23 `node --test` tests (client.js and player.js) for the web client's logic (`Jellyfin.Plugin.RomM.Tests/js/`), against real code: a real temp folder, real XML, a real `HttpClient` pipeline
   answering like RomM, the real controller with a real `HttpContext`. Every addition was mutation-checked
   (deliberate bugs must turn a test red).
 

@@ -118,6 +118,7 @@ public sealed class RommAccountControllerTests : IDisposable
         Assert.DoesNotContain("rmm_", linked, StringComparison.Ordinal);
         Assert.Contains("\"linked\":false", unlinked, StringComparison.Ordinal);
         Assert.Contains("\"allowShared\":", unlinked, StringComparison.Ordinal);
+        Assert.Contains("\"rommTokensUrl\":", unlinked, StringComparison.Ordinal);
     }
 
     [Fact]

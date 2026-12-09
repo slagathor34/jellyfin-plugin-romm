@@ -10,7 +10,7 @@
             <div class="content-primary">
                 <form id="rommConfigForm">
                     <h2 class="sectionTitle">RomM</h2>
-                    <p>Everybody plays as one shared RomM account, so save states are shared. The password is never sent to browsers.</p>
+                    <p>The account below reads the game list for the sync. Each person can link their own RomM account from Play, so their saves are their own; unlinked people can play as this account (setting below). Its password is never sent to browsers.</p>
 
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="rommUrl">RomM URL (from the Jellyfin server)</label>
@@ -18,8 +18,9 @@
                         <div class="fieldDescription">The address the Jellyfin server uses to reach RomM, for example http://romm:8080 or http://192.0.2.10:8080</div>
                     </div>
                     <div class="inputContainer">
-                        <label class="inputLabel inputLabelUnfocused" for="rommPublicUrl">RomM public URL</label>
+                        <label class="inputLabel inputLabelUnfocused" for="rommPublicUrl">RomM address for people (optional)</label>
                         <input id="rommPublicUrl" name="rommPublicUrl" type="url" is="emby-input" />
+                        <div class="fieldDescription">The address people open RomM at in their browser, for example https://romm.example.org. The link dialog then opens RomM's Client API tokens page directly.</div>
                     </div>
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="rommUsername">RomM username</label>
