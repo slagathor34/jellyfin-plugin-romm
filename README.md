@@ -1,12 +1,17 @@
 # Jellyfin RomM plugin
 
-Last updated: 2026-12-08 05:27 PM PST
+Last updated: 2026-12-08 05:48 PM PST
 
 ![build](https://github.com/slagathor34/jellyfin-plugin-romm/actions/workflows/build.yaml/badge.svg) ![test](https://github.com/slagathor34/jellyfin-plugin-romm/actions/workflows/test.yaml/badge.svg) ![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)
 
 Browse your [RomM](https://github.com/rommapp/romm) games as a **Games** library in Jellyfin and play
 them in **Jellyfin Web** and **Jellyfin Desktop** with RomM's EmulatorJS. TV and phone apps can browse
 the games but cannot play them (they cannot run a browser emulator).
+
+> **AI disclosure:** this plugin was developed primarily with [Claude Code](https://www.anthropic.com/claude-code),
+> an AI coding assistant, under the maintainer's direction. The maintainer runs and tests it on their own Jellyfin
+> and RomM servers. Every change passes the automated tests (xUnit and `node --test`) and the template's analyzers,
+> with all warnings treated as errors, before release. Judge for yourself whether that suits you; issues and reviews are welcome.
 
 ## How it works
 
