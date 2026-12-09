@@ -145,6 +145,16 @@ public sealed class RommAccountControllerTests : IDisposable
     }
 
     [Fact]
+    public async Task Unlink_succeeds_even_when_romm_cannot_be_reached()
+    {
+        _store.Set(Alice, new RommAccount(3, "alice", 41, "rmm_alice", DateTimeOffset.UnixEpoch));
+        _romm = _ => throw new HttpRequestException("connection refused");
+
+        Assert.IsType<NoContentResult>(await Create(Alice).Unlink());
+        Assert.Null(_store.Get(Alice));
+    }
+
+    [Fact]
     public void The_admin_list_shows_who_is_linked_without_tokens()
     {
         _store.Set(Alice, new RommAccount(3, "alice", 41, "rmm_alice", DateTimeOffset.UnixEpoch));

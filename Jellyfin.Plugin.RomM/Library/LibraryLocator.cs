@@ -18,9 +18,15 @@ public static class LibraryLocator
     public static string? FindLibraryId(IEnumerable<VirtualFolderInfo> folders, string libraryPath)
     {
         ArgumentNullException.ThrowIfNull(folders);
-        var wanted = Normalize(libraryPath);
+        if (Normalize(libraryPath) is not string wanted)
+        {
+            return null;
+        }
+
         return folders.FirstOrDefault(f => (f.Locations ?? Array.Empty<string>()).Any(l => string.Equals(Normalize(l), wanted, StringComparison.Ordinal)))?.ItemId;
     }
 
-    private static string Normalize(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+    /// <summary>The full path without a trailing separator, or null for an empty one (GetFullPath would throw).</summary>
+    private static string? Normalize(string? path)
+        => string.IsNullOrWhiteSpace(path) ? null : Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
 }

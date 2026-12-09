@@ -76,7 +76,7 @@ public sealed class LibrarySynchronizer
         foreach (var rom in unique)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var platformDir = Path.Combine(libraryRoot, LibraryLayout.SafeSegment(rom.PlatformDisplayName ?? rom.PlatformSlug));
+            var platformDir = Path.Combine(libraryRoot, LibraryLayout.SafeSegment(string.IsNullOrWhiteSpace(rom.PlatformDisplayName) ? rom.PlatformSlug : rom.PlatformDisplayName));
             var gameDir = Path.Combine(platformDir, LibraryLayout.GameFolderName(rom));
             var marker = LayoutVersion + "\n" + rom.UpdatedAt;
 

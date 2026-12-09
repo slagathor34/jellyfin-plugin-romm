@@ -138,6 +138,19 @@ public sealed class LibrarySynchronizerTests : IDisposable
     }
 
     [Fact]
+    public async Task A_blank_platform_name_falls_back_to_the_slug_and_an_absurd_release_date_does_not_stop_the_sync()
+    {
+        var rom = TestRoms.SuperMetroid();
+        rom.PlatformDisplayName = "  ";
+        rom.Metadatum!.FirstReleaseDate = long.MaxValue;
+
+        var result = await Sync(rom);
+
+        Assert.Equal(1, result.Added);
+        Assert.True(Directory.Exists(GameDir("snes", "Super Metroid [romm-42]")));
+    }
+
+    [Fact]
     public async Task Missing_or_non_image_cover_writes_no_poster_but_still_adds_the_game()
     {
         var noCover = await Sync((_, _) => Task.FromResult<byte[]?>(null), TestRoms.Unidentified(7));

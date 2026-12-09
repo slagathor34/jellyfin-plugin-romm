@@ -105,12 +105,12 @@ public sealed class RommSyncTask : IScheduledTask
 
     private async Task<byte[]?> FetchCoverAsync(PluginConfiguration config, RommRom rom, CancellationToken cancellationToken)
     {
-        if (LibraryLayout.CoverUri(config.RommUrl, rom.PathCoverLarge) is not Uri cover)
+        if (LibraryLayout.CoverRequestPath(config.RommUrl, rom.PathCoverLarge) is not string cover)
         {
             return null;
         }
 
-        using var response = await _client.SendRawAsync(cover.PathAndQuery, null, authenticated: true, headOnly: false, cancellationToken).ConfigureAwait(false);
+        using var response = await _client.SendRawAsync(cover, null, authenticated: true, headOnly: false, cancellationToken).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
             return null;

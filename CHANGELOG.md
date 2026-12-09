@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow `build.yaml`.
 
+## [Unreleased]
+
+### Fixed
+
+- Covers failed to download when RomM is served under a sub-path (for example `https://host/romm`).
+- Unlinking a RomM account answered with an error when RomM could not be reached, although the link was removed.
+- The linked-accounts file is created readable by its owner only from the start, instead of being narrowed after
+  it was written.
+- An empty library folder setting no longer breaks the Games library menus and the franchise collections task.
+- A blank platform name now falls back to the platform's short name, and an impossible release date no longer
+  stops the sync.
+- Pressing Play twice quickly no longer opens two game players.
+
 ## [0.2.2.1] - 2026-12-08
 
 ### Fixed

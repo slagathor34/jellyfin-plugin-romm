@@ -77,6 +77,24 @@ public sealed class RommAccountStoreTests : IDisposable
     }
 
     [Fact]
+    public void A_leftover_temporary_file_from_a_crash_does_not_widen_the_mode()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return; // Unix modes do not apply on Windows.
+        }
+
+        var leftover = FilePath + ".tmp";
+        File.WriteAllText(leftover, "{}");
+        File.SetUnixFileMode(leftover, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
+
+        NewStore().Set(Alice, Account("alice"));
+
+        Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(FilePath));
+        Assert.Equal("alice", NewStore().Get(Alice)!.RommUsername);
+    }
+
+    [Fact]
     public void A_corrupt_file_reads_as_empty_instead_of_failing_every_request()
     {
         File.WriteAllText(FilePath, "{ not json");

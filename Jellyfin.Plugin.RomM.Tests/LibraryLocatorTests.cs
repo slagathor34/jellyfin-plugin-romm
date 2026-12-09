@@ -24,6 +24,15 @@ public class LibraryLocatorTests
         Assert.Equal("games", LibraryLocator.FindLibraryId(new[] { Folder("games", "/config/romm-library") }, configured));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Returns_null_for_an_empty_library_path_or_location(string blank)
+    {
+        Assert.Null(LibraryLocator.FindLibraryId(new[] { Folder("games", "/config/romm-library") }, blank));
+        Assert.Equal("games", LibraryLocator.FindLibraryId(new[] { Folder("odd", blank), Folder("games", "/config/romm-library") }, "/config/romm-library"));
+    }
+
     [Fact]
     public void Returns_null_when_no_library_uses_the_folder_and_never_matches_a_prefix()
     {

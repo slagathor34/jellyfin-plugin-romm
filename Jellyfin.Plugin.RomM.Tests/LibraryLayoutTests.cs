@@ -199,6 +199,24 @@ public class LibraryLayoutTests
     }
 
     [Theory]
+    [InlineData("http://romm.local:8097", "/assets/romm/resources/roms/3/42/cover/big.png?ts=1", "assets/romm/resources/roms/3/42/cover/big.png?ts=1")]
+    [InlineData("https://example.org/romm", "/assets/romm/resources/roms/3/42/cover/big.png", "assets/romm/resources/roms/3/42/cover/big.png")]
+    [InlineData("https://example.org/romm/", "roms/3/42/cover/big.png", "assets/romm/resources/roms/3/42/cover/big.png")]
+    public void CoverRequestPath_is_relative_to_the_romm_url_including_a_sub_path(string rommUrl, string path, string expected)
+    {
+        Assert.Equal(expected, LibraryLayout.CoverRequestPath(rommUrl, path));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("http://evil.example/x.png")]
+    [InlineData("/../../outside.png")]
+    public void CoverRequestPath_is_null_when_the_cover_is_refused_or_outside_romm(string? path)
+    {
+        Assert.Null(LibraryLayout.CoverRequestPath("https://example.org/romm", path));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]

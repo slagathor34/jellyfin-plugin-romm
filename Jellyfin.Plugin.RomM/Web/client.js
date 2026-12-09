@@ -166,6 +166,9 @@
         'background:rgba(0,0,0,.65);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;';
 
     function startGame(itemId, romId, account) {
+        if (active) {
+            return;
+        }
         var client = api();
         var overlay = document.createElement('div');
         overlay.className = 'romm-overlay';
@@ -310,11 +313,19 @@
         });
     }
 
+    // True while Play waits for GET /RomM/Account, so a double click or a repeated remote press starts one game.
+    var launching = false;
+
     function launch(itemId, romId) {
+        if (active || launching) {
+            return;
+        }
+        launching = true;
         var client = api();
         client.getJSON(client.getUrl('RomM/Account'))
             .then(function (account) { return account; }, function () { return null; })
             .then(function (account) {
+                launching = false;
                 var choseShared = window.localStorage.getItem(SHARED_CHOICE_KEY + client.getCurrentUserId()) === '1';
                 if (GamesUi.linkDialogNeeded(account, choseShared)) {
                     showLinkDialog(account, function (linkedAccount) { startGame(itemId, romId, linkedAccount); });

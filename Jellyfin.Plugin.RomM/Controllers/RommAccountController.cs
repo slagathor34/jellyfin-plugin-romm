@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Net.Http;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.RomM.Accounts;
@@ -134,8 +135,17 @@ public class RommAccountController : ControllerBase
             return false;
         }
 
-        // Best effort: the token may not hold the scope to delete itself; the person can revoke it in RomM.
-        await _client.RevokeTokenAsync(removed.TokenId, RommCredentials.For(removed), HttpContext.RequestAborted).ConfigureAwait(false);
+        // Best effort: the token may not hold the scope to delete itself, or RomM may be down; the link is
+        // already gone here and the person can revoke the token in RomM.
+        try
+        {
+            await _client.RevokeTokenAsync(removed.TokenId, RommCredentials.For(removed), HttpContext.RequestAborted).ConfigureAwait(false);
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "Could not reach RomM to delete client token {TokenId}; the person can revoke it in RomM", removed.TokenId);
+        }
+
         _logger.LogInformation("Jellyfin user {UserId} unlinked RomM account {RommUser}", userId, removed.RommUsername);
         return true;
     }

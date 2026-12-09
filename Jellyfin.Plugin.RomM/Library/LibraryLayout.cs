@@ -110,9 +110,8 @@ public static partial class LibraryLayout
             movie.Add(new XElement("plot", rom.Summary));
         }
 
-        if (rom.Metadatum?.FirstReleaseDate is long ms && ms > 0)
+        if (rom.ReleaseDate is DateTime date)
         {
-            var date = DateTimeOffset.FromUnixTimeMilliseconds(ms).UtcDateTime;
             movie.Add(new XElement("year", date.Year.ToString(CultureInfo.InvariantCulture)));
             movie.Add(new XElement("premiered", date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
         }
@@ -186,6 +185,25 @@ public static partial class LibraryLayout
         var staysOnRomm = Uri.TryCreate(root, relative, out var cover)
             && Uri.Compare(cover, root, UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0;
         return staysOnRomm ? cover : null;
+    }
+
+    /// <summary>
+    /// The cover's address relative to RomM's base address, for <c>RommClient.SendRawAsync</c>. Relative to the
+    /// configured RomM URL, not the host, so a RomM served under a sub-path (https://host/romm) keeps it once.
+    /// </summary>
+    /// <param name="rommUrl">The configured RomM URL.</param>
+    /// <param name="pathCoverLarge">RomM's path_cover_large.</param>
+    /// <returns>The relative address, or null when <see cref="CoverUri"/> refuses the cover.</returns>
+    public static string? CoverRequestPath(string rommUrl, string? pathCoverLarge)
+    {
+        if (CoverUri(rommUrl, pathCoverLarge) is not Uri cover
+            || !Uri.TryCreate(rommUrl.TrimEnd('/') + "/", UriKind.Absolute, out var root))
+        {
+            return null;
+        }
+
+        var relative = root.MakeRelativeUri(cover).OriginalString;
+        return relative.Length == 0 || relative.StartsWith("../", StringComparison.Ordinal) ? null : relative;
     }
 
     /// <summary>The poster file name for image bytes, chosen by magic bytes (never by URL extension).</summary>

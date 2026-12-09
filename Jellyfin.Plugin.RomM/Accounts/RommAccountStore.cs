@@ -113,12 +113,20 @@ public class RommAccountStore
             Directory.CreateDirectory(directory);
         }
 
-        // Temp file (owner-only) then rename: a crash never leaves a half-written file of tokens.
+        // Temp file then rename: a crash never leaves a half-written file of tokens. The temp file is
+        // created owner-only (never readable by others, not even for a moment), and a leftover from a crash
+        // is deleted first because an existing file would keep its old mode.
         var temp = _path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(all, _json));
+        File.Delete(temp);
+        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
         if (!OperatingSystem.IsWindows())
         {
-            File.SetUnixFileMode(temp, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        }
+
+        using (var writer = new StreamWriter(temp, options))
+        {
+            writer.Write(JsonSerializer.Serialize(all, _json));
         }
 
         File.Move(temp, _path, overwrite: true);

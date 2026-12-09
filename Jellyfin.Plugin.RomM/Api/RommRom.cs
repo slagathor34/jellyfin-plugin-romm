@@ -9,6 +9,8 @@ namespace Jellyfin.Plugin.RomM.Api;
 /// </summary>
 public sealed class RommRom
 {
+    private static readonly long MaxUnixMilliseconds = DateTimeOffset.MaxValue.ToUnixTimeMilliseconds();
+
     /// <summary>Gets or sets the RomM rom id.</summary>
     [JsonPropertyName("id")]
     public int Id { get; set; }
@@ -75,7 +77,11 @@ public sealed class RommRom
 
     /// <summary>Gets the release year, when RomM knows the release date.</summary>
     [JsonIgnore]
-    public int? Year => Metadatum?.FirstReleaseDate is long ms && ms > 0
-        ? DateTimeOffset.FromUnixTimeMilliseconds(ms).UtcDateTime.Year
+    public int? Year => ReleaseDate?.Year;
+
+    /// <summary>Gets the release date (UTC), or null when RomM has none or one outside what a date can hold.</summary>
+    [JsonIgnore]
+    public DateTime? ReleaseDate => Metadatum?.FirstReleaseDate is long ms && ms > 0 && ms <= MaxUnixMilliseconds
+        ? DateTimeOffset.FromUnixTimeMilliseconds(ms).UtcDateTime
         : null;
 }
