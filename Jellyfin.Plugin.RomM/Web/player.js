@@ -36,7 +36,12 @@
         return false;
     };
 
-    window.__rommPlayer = { ExitCombo: ExitCombo };
+    /** True when a core's save state holds bytes; null, undefined or an empty buffer must never replace a save. */
+    function hasSaveData(state) {
+        return !!state && (state.byteLength || state.length || 0) > 0;
+    }
+
+    window.__rommPlayer = { ExitCombo: ExitCombo, hasSaveData: hasSaveData };
 
     // Tests load this file without a page; only a real player page has the #game element.
     if (!document.getElementById('game')) {
@@ -61,6 +66,10 @@
         }
 
         function uploadState(state, screenshot) {
+            // A core with nothing to save gives null or an empty buffer; never let that replace the last save.
+            if (!hasSaveData(state)) {
+                return Promise.reject(new Error('the game returned no save data'));
+            }
             var form = new FormData();
             form.append('state', new Blob([state], { type: 'application/octet-stream' }), 'game.state');
             if (screenshot) {

@@ -22,6 +22,7 @@ public class LibraryLocatorTests
     public void Ignores_trailing_slashes_and_dot_segments(string configured)
     {
         Assert.Equal("games", LibraryLocator.FindLibraryId(new[] { Folder("games", "/config/romm-library") }, configured));
+        Assert.Equal("games", LibraryLocator.FindLibraryId(new[] { Folder("games", configured) }, "/config/romm-library"));
     }
 
     [Theory]

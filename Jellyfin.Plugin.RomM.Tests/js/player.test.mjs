@@ -11,7 +11,7 @@ const window = { location: { pathname: '/RomM/Play/42', search: '' }, addEventLi
 const sandbox = { window, document: { getElementById: () => null }, URLSearchParams, console, navigator: {} };
 vm.createContext(sandbox);
 vm.runInContext(source, sandbox);
-const { ExitCombo } = window.__rommPlayer;
+const { ExitCombo, hasSaveData } = window.__rommPlayer;
 
 const pad = (...pressed) => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: pressed.includes(i) })) });
 const SELECT = 8, START = 9;
@@ -54,4 +54,13 @@ test('the combo can come from any connected controller', () => {
     const combo = new ExitCombo(1000);
     combo.update([pad(), pad(SELECT, START)], 0);
     assert.equal(combo.update([pad(), pad(SELECT, START)], 1000), true);
+});
+
+test('only a state with bytes counts as save data, so an empty one never overwrites the last save', () => {
+    assert.equal(hasSaveData(new Uint8Array([1, 2, 3])), true);
+    assert.equal(hasSaveData(new Uint8Array([1]).buffer), true);
+    assert.equal(hasSaveData(new Uint8Array(0)), false);
+    assert.equal(hasSaveData(new ArrayBuffer(0)), false);
+    assert.equal(hasSaveData(null), false);
+    assert.equal(hasSaveData(undefined), false);
 });

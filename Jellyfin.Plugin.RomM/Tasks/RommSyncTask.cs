@@ -148,9 +148,9 @@ public sealed class RommSyncTask : IScheduledTask
     private async Task<bool> EnsureLibraryAsync(PluginConfiguration config)
     {
         var path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(config.LibraryPath));
-        var exists = _libraryManager.GetVirtualFolders().Any(folder =>
-            folder.Locations.Any(location => string.Equals(Path.TrimEndingDirectorySeparator(location), path, StringComparison.Ordinal)));
-        if (exists)
+
+        // Same matching as everywhere else (full paths, null-safe), so /config/./romm-library is not a new library.
+        if (LibraryLocator.FindLibraryId(_libraryManager.GetVirtualFolders(), path) is not null)
         {
             return false;
         }

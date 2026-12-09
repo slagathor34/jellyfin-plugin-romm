@@ -126,6 +126,14 @@
                     });
                 }
 
+                // Never put the stored password back into the page; only say whether one is saved.
+                function showPasswordState(config) {
+                    page.querySelector('#rommPassword').value = '';
+                    page.querySelector('#rommPasswordState').textContent = config.RommPassword
+                        ? 'A password is saved. Leave empty to keep it.'
+                        : 'No password saved yet.';
+                }
+
                 page.addEventListener('pageshow', function () {
                     loadLinks();
                     Dashboard.showLoadingMsg();
@@ -133,12 +141,11 @@
                         fields.forEach(function (id) { page.querySelector('#' + id).value = config[configKey(id)] || ''; });
                         page.querySelector('#onlyPlayable').checked = config.OnlyPlayable;
                         page.querySelector('#allowSharedAccount').checked = config.AllowSharedAccount;
-                        // Never put the stored password back into the page.
-                        page.querySelector('#rommPassword').value = '';
-                        page.querySelector('#rommPasswordState').textContent = config.RommPassword
-                            ? 'A password is saved. Leave empty to keep it.'
-                            : 'No password saved yet.';
+                        showPasswordState(config);
                         Dashboard.hideLoadingMsg();
+                    }, function () {
+                        Dashboard.hideLoadingMsg();
+                        Dashboard.alert('Could not load the RomM settings.');
                     });
                 });
 
@@ -153,7 +160,13 @@
                         if (password) {
                             config.RommPassword = password;
                         }
-                        ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+                        return ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+                            showPasswordState(config);
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                        });
+                    }).catch(function () {
+                        Dashboard.hideLoadingMsg();
+                        Dashboard.alert('Could not save the RomM settings.');
                     });
                     return false;
                 });

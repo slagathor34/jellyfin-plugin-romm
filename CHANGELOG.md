@@ -14,6 +14,13 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - A blank platform name now falls back to the platform's short name, and an impossible release date no longer
   stops the sync.
 - Pressing Play twice quickly no longer opens two game players.
+- The "Link your RomM account" dialog can no longer open twice or send the pair code twice, and Cancel while
+  linking no longer starts the game anyway.
+- Exiting a game whose emulator has nothing to save no longer replaces the latest save state with an empty one.
+- The settings page no longer stays stuck on its loading spinner when loading or saving fails, and shows that a
+  password is saved right after saving one.
+- The first sync no longer creates a second Games library when Jellyfin's library path is written differently
+  (for example with `/./`).
 
 ## [0.2.2.1] - 2026-12-08
 

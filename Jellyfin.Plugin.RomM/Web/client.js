@@ -214,7 +214,7 @@
             .catch(function (err) { console.warn('[RomM] could not mark played', err); });
     }
 
-    function showLinkDialog(account, onPlay) {
+    function showLinkDialog(account, onPlay, onClose) {
         var client = api();
         var backdrop = document.createElement('div');
         backdrop.className = 'romm-link-dialog';
@@ -274,7 +274,16 @@
         document.body.appendChild(backdrop);
         input.focus();
 
-        function close() { backdrop.remove(); }
+        var closed = false;
+        function close() {
+            if (!closed) {
+                closed = true;
+                backdrop.remove();
+                if (onClose) {
+                    onClose();
+                }
+            }
+        }
         cancel.addEventListener('click', close);
         if (shared) {
             shared.addEventListener('click', function () {
@@ -284,6 +293,9 @@
             });
         }
         function submit() {
+            if (link.disabled || closed) {
+                return;
+            }
             var code = input.value.trim();
             if (!code) {
                 message.textContent = 'Type the pair code RomM showed you.';
@@ -298,9 +310,15 @@
                 contentType: 'application/json',
                 dataType: 'json'
             }).then(function (result) {
+                if (closed) {
+                    return; // Cancelled while linking: the link is kept, the game does not start.
+                }
                 close();
                 onPlay({ linked: true, rommUsername: result.rommUsername, allowShared: account && account.allowShared });
             }, function () {
+                if (closed) {
+                    return;
+                }
                 link.disabled = false;
                 message.textContent = 'RomM did not accept that code. Codes work once and expire quickly; make a new one.';
             });
@@ -313,7 +331,8 @@
         });
     }
 
-    // True while Play waits for GET /RomM/Account, so a double click or a repeated remote press starts one game.
+    // True from Play until the game starts or the link dialog closes, so a double click or a repeated remote
+    // press starts one game and opens at most one link dialog.
     var launching = false;
 
     function launch(itemId, romId) {
@@ -321,18 +340,27 @@
             return;
         }
         launching = true;
+        var done = function () { launching = false; };
         var client = api();
-        client.getJSON(client.getUrl('RomM/Account'))
-            .then(function (account) { return account; }, function () { return null; })
-            .then(function (account) {
-                launching = false;
+        var account;
+        try {
+            account = client.getJSON(client.getUrl('RomM/Account'));
+        } catch (e) {
+            done();
+            return;
+        }
+        Promise.resolve(account)
+            .then(function (a) { return a; }, function () { return null; })
+            .then(function (a) {
                 var choseShared = window.localStorage.getItem(SHARED_CHOICE_KEY + client.getCurrentUserId()) === '1';
-                if (GamesUi.linkDialogNeeded(account, choseShared)) {
-                    showLinkDialog(account, function (linkedAccount) { startGame(itemId, romId, linkedAccount); });
+                if (GamesUi.linkDialogNeeded(a, choseShared)) {
+                    showLinkDialog(a, function (linkedAccount) { startGame(itemId, romId, linkedAccount); }, done);
                 } else {
-                    startGame(itemId, romId, account);
+                    done();
+                    startGame(itemId, romId, a);
                 }
-            });
+            })
+            .catch(done);
     }
 
     /*
