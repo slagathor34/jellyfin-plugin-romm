@@ -135,7 +135,7 @@ Layout, build and CI follow [jellyfin/jellyfin-plugin-template](https://github.c
   `scripts/requirements-jprm.txt`, installed into `artifacts/.jprm-venv`): `jprm plugin build` reads `build.yaml`
   and writes `romm_<version>.zip` (DLL + `meta.json`); `jprm repo add` updates `artifacts/repo/manifest.json`.
   Copy the live `manifest.json` into `artifacts/repo/` first to keep older versions listed.
-- **Tests:** xUnit v3, 258 tests, plus 23 `node --test` tests (client.js and player.js) for the web client's logic (`Jellyfin.Plugin.RomM.Tests/js/`), against real code: a real temp folder, real XML, a real `HttpClient` pipeline
+- **Tests:** xUnit v3, 260 tests, plus 23 `node --test` tests (client.js and player.js) for the web client's logic (`Jellyfin.Plugin.RomM.Tests/js/`), against real code: a real temp folder, real XML, a real `HttpClient` pipeline
   answering like RomM, the real controller with a real `HttpContext`. Every addition was mutation-checked
   (deliberate bugs must turn a test red).
 

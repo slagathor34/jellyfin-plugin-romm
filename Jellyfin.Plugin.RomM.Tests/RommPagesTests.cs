@@ -12,7 +12,7 @@ public class RommPagesTests
     [InlineData("  http://romm.local:8080  ", "http://romm.local:8080/client-api-tokens")]
     [InlineData("https://example.org/romm/", "https://example.org/romm/client-api-tokens")]
     [InlineData("https://example.org/romm", "https://example.org/romm/client-api-tokens")]
-    public void ClientTokens_points_at_rommss_token_page(string address, string expected)
+    public void ClientTokens_points_at_romms_token_page(string address, string expected)
     {
         Assert.Equal(expected, RommPages.ClientTokens(address));
     }
@@ -25,6 +25,8 @@ public class RommPagesTests
     [InlineData("javascript:alert(1)")]
     [InlineData("ftp://games.example.org")]
     [InlineData("/client-api-tokens")]
+    [InlineData("https://user:secret@games.example.org")]
+    [InlineData("https://user@games.example.org")]
     public void ClientTokens_is_null_without_a_usable_web_address(string? address)
     {
         Assert.Null(RommPages.ClientTokens(address));

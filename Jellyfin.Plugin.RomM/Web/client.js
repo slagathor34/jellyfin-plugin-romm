@@ -401,12 +401,13 @@
             return !account.allowShared || !choseShared;
         },
 
-        /** True for the synthetic key events Jellyfin's gamepad bridge raises (key "GamepadA", "GamepadB", ...). */
+        /** RomM's token-page URL from GET /RomM/Account, only when it is http(s); otherwise null. */
         tokensPageLink: function (account) {
             var url = account && account.rommTokensUrl;
             return typeof url === 'string' && /^https?:\/\/[^/]/i.test(url) ? url : null;
         },
 
+        /** True for the synthetic key events Jellyfin's gamepad bridge raises (key "GamepadA", "GamepadB", ...). */
         isBridgeKeyEvent: function (event) {
             return !!event && typeof event.key === 'string' && event.key.indexOf('Gamepad') === 0;
         },
