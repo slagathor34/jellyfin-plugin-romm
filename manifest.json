@@ -8,6 +8,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "0.2.2.0",
+                "changelog": "0.2.2.0: optional setting \"RomM address for people\": the link dialog then opens RomM's Client API tokens page directly. The settings page describes per-person accounts.\n",
+                "targetAbi": "10.11.0.0",
+                "sourceUrl": "https://github.com/slagathor34/jellyfin-plugin-romm/releases/download/v0.2.2.0/romm_0.2.2.0.zip",
+                "checksum": "ba19b6bccf6b40e48e06156448810c3d",
+                "timestamp": "2026-12-09T02:05:24Z"
+            },
+            {
                 "version": "0.2.1.0",
                 "changelog": "0.2.1.0: first public release: no built-in server addresses (enter the RomM URL in the settings), install from the GitHub repository manifest; per-person RomM accounts and TV controller play from 0.2.0.0.\n",
                 "targetAbi": "10.11.0.0",
