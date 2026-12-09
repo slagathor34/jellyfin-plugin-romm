@@ -49,7 +49,7 @@ plugin_url_args=()
 if [[ -n "$zip_url" ]]; then
     plugin_url_args=(--plugin-url "$zip_url")
 fi
-"$venv/bin/jprm" repo add --url "$base_url" "${plugin_url_args[@]}" "$repo_dir" "$zip_path"
+"$venv/bin/jprm" repo add --url "$base_url" ${plugin_url_args[@]+"${plugin_url_args[@]}"} "$repo_dir" "$zip_path"
 
 echo "package.sh: $zip_path"
 echo "package.sh: $repo_dir/manifest.json"
