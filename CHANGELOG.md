@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow `build.yaml`.
 
-## [Unreleased]
+## [0.2.3.0] - 2026-12-08
 
 ### Fixed
 
@@ -14,6 +14,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - A blank platform name now falls back to the platform's short name, and an impossible release date no longer
   stops the sync.
 - Pressing Play twice quickly no longer opens two game players.
+- The browser also refuses a RomM token-page link that carries a user name or password (the server already did).
 - The "Link your RomM account" dialog can no longer open twice or send the pair code twice, and Cancel while
   linking no longer starts the game anyway.
 - Exiting a game whose emulator has nothing to save no longer replaces the latest save state with an empty one.
