@@ -401,10 +401,19 @@
             return !account.allowShared || !choseShared;
         },
 
-        /** RomM's token-page URL from GET /RomM/Account, only when it is http(s); otherwise null. */
+        /** RomM's token-page URL from GET /RomM/Account, only when it is http(s) without a user name or password; otherwise null. */
         tokensPageLink: function (account) {
             var url = account && account.rommTokensUrl;
-            return typeof url === 'string' && /^https?:\/\/[^/]/i.test(url) ? url : null;
+            if (typeof url !== 'string' || !/^https?:\/\/[^/]/i.test(url)) {
+                return null;
+            }
+            try {
+                var parsed = new URL(url);
+                var web = parsed.protocol === 'http:' || parsed.protocol === 'https:';
+                return web && !parsed.username && !parsed.password ? url : null;
+            } catch (e) {
+                return null;
+            }
         },
 
         /** True for the synthetic key events Jellyfin's gamepad bridge raises (key "GamepadA", "GamepadB", ...). */

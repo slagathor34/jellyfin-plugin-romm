@@ -12,7 +12,7 @@ function loadClient() {
     const noop = () => {};
     const document = { addEventListener: noop, querySelectorAll: () => [], querySelector: () => null, documentElement: {} };
     const window = { location: { hash: '', search: '' }, addEventListener: noop, setTimeout: () => 0, clearTimeout: noop };
-    const sandbox = { window, document, URLSearchParams, console, MutationObserver: class { observe() {} } };
+    const sandbox = { window, document, URL, URLSearchParams, console, MutationObserver: class { observe() {} } };
     vm.createContext(sandbox);
     vm.runInContext(source, sandbox);
     return window.__rommGamesUi;
@@ -140,4 +140,6 @@ test('the link to RomM\'s token page is only ever an http(s) address the server 
     assert.equal(ui.tokensPageLink({ rommTokensUrl: null }), null);
     assert.equal(ui.tokensPageLink({}), null);
     assert.equal(ui.tokensPageLink(null), null);
+    assert.equal(ui.tokensPageLink({ rommTokensUrl: 'https://user:pw@games.example.org/client-api-tokens' }), null);
+    assert.equal(ui.tokensPageLink({ rommTokensUrl: 'https://user@games.example.org/client-api-tokens' }), null);
 });

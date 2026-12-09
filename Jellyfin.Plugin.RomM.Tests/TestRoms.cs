@@ -50,7 +50,7 @@ internal static class TestRoms
 
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> Cores() => new Dictionary<string, IReadOnlyList<string>>
     {
-        // Values copied from RomM 5.5.2's /api/heartbeat EMULATION.EJS_CORES on games.home (2026-12-08).
+        // Values copied from RomM 5.5.2's /api/heartbeat EMULATION.EJS_CORES (2026-12-08).
         ["nes"] = new[] { "fceumm", "nestopia" },
         ["snes"] = new[] { "snes9x" },
         ["psp"] = new[] { "ppsspp" },
