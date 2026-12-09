@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow `build.yaml`.
 
+## [0.2.2.1] - 2026-12-08
+
+### Fixed
+
+- A "RomM address for people" that contains a user name or password (`https://user:pw@host`) is no longer turned
+  into the token-page link, so those credentials are never sent to signed-in users.
+
 ## [0.2.2.0] - 2026-12-08
 
 ### Added

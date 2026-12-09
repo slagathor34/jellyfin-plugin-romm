@@ -1,7 +1,7 @@
 ---
 name: "RomM"
 guid: "ac25f2ec-29df-498f-aa06-d412d05f3e6d"
-version: "0.2.2.0"
+version: "0.2.2.1"
 targetAbi: "10.11.0.0"
 framework: "net9.0"
 overview: "Browse and play RomM games in Jellyfin"
@@ -15,4 +15,5 @@ owner: "slagathor34"
 artifacts:
   - "Jellyfin.Plugin.RomM.dll"
 changelog: >
+  0.2.2.1: the RomM token-page link is not shown when the RomM address contains a user name or password.
   0.2.2.0: optional setting "RomM address for people": the link dialog then opens RomM's Client API tokens page directly. The settings page describes per-person accounts.
