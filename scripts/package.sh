@@ -5,7 +5,10 @@
 # Serve artifacts/repo from any static web server at <base-url>; Jellyfin then uses <base-url>/manifest.json.
 # To keep older versions listed, copy the live manifest.json into artifacts/repo first.
 #
-# Usage: scripts/package.sh <base-url>   (for example https://plugins.example.org)
+# Usage: scripts/package.sh <base-url> [zip-url]
+#   base-url  where artifacts/repo is served, for example https://plugins.example.org
+#   zip-url   the zip's exact download address when it is hosted elsewhere (the release workflow passes the
+#             GitHub Release asset URL); default <base-url>/romm/romm_<version>.zip
 # Needs: a .NET 9.0.200+ SDK (see scripts/dotnet9.sh) and python3. jprm is installed into
 # artifacts/.jprm-venv from scripts/requirements-jprm.txt (hash-locked).
 set -euo pipefail
@@ -13,6 +16,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly repo_root
 readonly base_url="${1:?usage: scripts/package.sh <base-url where artifacts/repo will be served>}"
+readonly zip_url="${2:-}"
 readonly repo_dir="$repo_root/artifacts/repo"
 readonly build_dir="$repo_root/artifacts/jprm"
 readonly venv="$repo_root/artifacts/.jprm-venv"
@@ -41,7 +45,11 @@ mkdir -p "$repo_dir"
 if [[ ! -f "$repo_dir/manifest.json" ]]; then
     "$venv/bin/jprm" repo init "$repo_dir"
 fi
-"$venv/bin/jprm" repo add --url "$base_url" "$repo_dir" "$zip_path"
+plugin_url_args=()
+if [[ -n "$zip_url" ]]; then
+    plugin_url_args=(--plugin-url "$zip_url")
+fi
+"$venv/bin/jprm" repo add --url "$base_url" "${plugin_url_args[@]}" "$repo_dir" "$zip_path"
 
 echo "package.sh: $zip_path"
 echo "package.sh: $repo_dir/manifest.json"

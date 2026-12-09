@@ -1,6 +1,6 @@
 # Jellyfin RomM plugin
 
-Last updated: 2026-12-08 05:21 PM PST
+Last updated: 2026-12-08 05:27 PM PST
 
 ![build](https://github.com/slagathor34/jellyfin-plugin-romm/actions/workflows/build.yaml/badge.svg) ![test](https://github.com/slagathor34/jellyfin-plugin-romm/actions/workflows/test.yaml/badge.svg) ![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)
 
@@ -77,11 +77,13 @@ Play there shows a short video saying where games play. On the TV itself:
 
 ## Install
 
-1. Build a plugin repository with `scripts/package.sh <base-url>` (see Development) and serve the
-   `artifacts/repo` folder at `<base-url>` from any static web server.
-2. Jellyfin: Dashboard, Plugins, Repositories, add `<base-url>/manifest.json`.
-3. Catalog, *RomM*, Install, then restart Jellyfin.
-4. Dashboard, Plugins, *RomM*: enter the RomM URL, username and password, Save, *Sync games now*.
+1. Jellyfin: Dashboard, Plugins, Repositories, add
+   `https://raw.githubusercontent.com/slagathor34/jellyfin-plugin-romm/manifest/manifest.json`.
+2. Catalog, *RomM*, Install, then restart Jellyfin.
+3. Dashboard, Plugins, *RomM*: enter the RomM URL, username and password, Save, *Sync games now*.
+
+Releases are on the [Releases page](https://github.com/slagathor34/jellyfin-plugin-romm/releases). To host your
+own plugin repository instead, run `scripts/package.sh <base-url>` and serve `artifacts/repo` at `<base-url>`.
 
 ## Settings
 
@@ -138,7 +140,7 @@ Layout, build and CI follow [jellyfin/jellyfin-plugin-template](https://github.c
 | `Plugin` (`BasePlugin<PluginConfiguration>`, `IHasWebPages`, `Instance`), `Configuration/` + `configPage.html` | Same pattern |
 | Package references `ExcludeAssets=runtime`, version = server | Same (10.11.11) |
 | CI `build.yaml` / `test.yaml` calling `jellyfin-meta-plugins` | Same, but pinned to a commit instead of `@master`, with .NET 9 inputs |
-| `publish.yaml` | Not used: it deploys to Jellyfin's own repository with their secrets; `scripts/package.sh` builds a repository you host |
+| `publish.yaml` | Replaced by `release.yaml`: a `v<version>` tag publishes a GitHub Release and updates `manifest.json` on the `manifest` branch (the template's workflow uploads to Jellyfin's own servers) |
 | `scan-codeql.yaml` | Not yet added |
 | `changelog.yaml`, `command-*.yaml`, `sync-labels.yaml` | Not used: Jellyfin-org release and label bots; `CHANGELOG.md` is kept by hand |
 | `.github/renovate.json` | Dependabot instead (already set up; Renovate needs its GitHub app); Jellyfin packages limited to 10.11 patches |

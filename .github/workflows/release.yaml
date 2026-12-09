@@ -1,0 +1,90 @@
+name: '🚀 Release'
+
+# Not part of jellyfin-plugin-template (its publish workflow uploads to Jellyfin's own servers): pushing a tag
+# v<version> (the version in build.yaml, for example v0.2.1.0) tests, builds the plugin zip with jprm, publishes
+# it as a GitHub Release and adds it to manifest.json on the `manifest` branch, which Jellyfin reads from
+#   https://raw.githubusercontent.com/<owner>/<repo>/manifest/manifest.json
+on:
+  push:
+    tags:
+      - 'v*.*.*.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release and push the manifest branch
+    env:
+      TAG: ${{ github.ref_name }}
+      REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the tag matches build.yaml
+        run: |
+          version="$(sed -nE 's/^version: "([0-9.]+)"$/\1/p' build.yaml)"
+          if [[ "$TAG" != "v$version" ]]; then
+            echo "::error::tag $TAG does not match build.yaml version $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Test
+        run: scripts/test.sh
+
+      - name: Start from the published manifest
+        run: |
+          mkdir -p artifacts/repo
+          if git ls-remote --exit-code "https://github.com/$REPO.git" refs/heads/manifest >/dev/null; then
+            curl -fsSL "https://raw.githubusercontent.com/$REPO/manifest/manifest.json" -o artifacts/repo/manifest.json
+          fi
+
+      - name: Build and add to the manifest
+        run: |
+          scripts/package.sh "https://raw.githubusercontent.com/$REPO/manifest" \
+            "https://github.com/$REPO/releases/download/$TAG/romm_$VERSION.zip"
+
+      - name: Publish the GitHub Release
+        run: |
+          # Release notes: this version's section of CHANGELOG.md.
+          awk -v v="[$VERSION]" 'index($0, "## " v) == 1 {on = 1; next} on && /^## \[/ {exit} on' CHANGELOG.md > notes.md
+          gh release create "$TAG" "artifacts/jprm/romm_$VERSION.zip" --repo "$REPO" --verify-tag \
+            --title "RomM for Jellyfin $VERSION" --notes-file notes.md
+
+      - name: Publish the manifest
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          work="$RUNNER_TEMP/manifest"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/$REPO.git"
+          if git ls-remote --exit-code "$remote" refs/heads/manifest >/dev/null; then
+            git clone --quiet --depth 1 --branch manifest "$remote" "$work"
+          else
+            git init --quiet -b manifest "$work"
+            git -C "$work" remote add origin "$remote"
+          fi
+          cp artifacts/repo/manifest.json "$work/manifest.json"
+          git -C "$work" add manifest.json
+          git -C "$work" commit --quiet -m "RomM for Jellyfin $VERSION"
+          git -C "$work" push --quiet origin manifest

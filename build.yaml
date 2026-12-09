@@ -1,7 +1,7 @@
 ---
 name: "RomM"
 guid: "ac25f2ec-29df-498f-aa06-d412d05f3e6d"
-version: "0.2.0.0"
+version: "0.2.1.0"
 targetAbi: "10.11.0.0"
 framework: "net9.0"
 overview: "Browse and play RomM games in Jellyfin"
@@ -15,4 +15,4 @@ owner: "slagathor34"
 artifacts:
   - "Jellyfin.Plugin.RomM.dll"
 changelog: >
-  0.2.0.0: each person plays as their own RomM account (linked with a RomM pair code, no passwords); controller play in a TV browser (Select + Start exits, remote Back exits); the Android TV app shows where games play.
+  0.2.1.0: first public release: no built-in server addresses (enter the RomM URL in the settings), install from the GitHub repository manifest; per-person RomM accounts and TV controller play from 0.2.0.0.

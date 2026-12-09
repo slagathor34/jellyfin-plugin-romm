@@ -2,7 +2,14 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow `build.yaml`.
 
-## [Unreleased]
+## [0.2.1.0] - 2026-12-08
+
+First public release.
+
+### Added
+
+- Releases on GitHub: a `v<version>` tag tests, builds and publishes the zip as a GitHub Release and adds it to
+  `manifest.json` on the `manifest` branch (`.github/workflows/release.yaml`).
 
 ### Changed
 
