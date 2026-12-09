@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Jellyfin.Plugin.RomM/Jellyfin.Plugin.RomM.csproj" />
+  <Project Path="Jellyfin.Plugin.RomM.Tests/Jellyfin.Plugin.RomM.Tests.csproj" />
+</Solution>

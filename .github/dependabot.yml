@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Jellyfin packages move together and must match the server's version; bump deliberately.
+      jellyfin:
+        patterns: ["Jellyfin.*"]
+    ignore:
+      # The plugin's targetAbi must match the running Jellyfin (10.11); a minor/major bump is a server upgrade, not a dependency update.
+      - dependency-name: "Jellyfin.*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

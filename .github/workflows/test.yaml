@@ -1,0 +1,25 @@
+name: '🧪 Test Plugin'
+
+# From jellyfin/jellyfin-plugin-template; branch is main here, the shared workflow is pinned to a
+# commit (not @master) and told to use .NET 9, which Jellyfin 10.11 runs on.
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**/*.md'
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  call:
+    uses: jellyfin/jellyfin-meta-plugins/.github/workflows/test.yaml@5f6990aa467ae0a6b62c91ad0502e3e1a53117ce # master 2026-12-08
+    with:
+      dotnet-version: "9.0.x"

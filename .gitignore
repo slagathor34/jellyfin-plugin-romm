@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+.idea/
+artifacts/
+TestResults/
+*.user
+.DS_Store
+# reverse-engineering scratch (RomM bundles, OpenAPI dumps); never shipped
+.research/
+# local secrets, never committed
+*.env
+.secrets/
+# this machine's own deployment (scripts and service definitions for one server); never published
+lab/

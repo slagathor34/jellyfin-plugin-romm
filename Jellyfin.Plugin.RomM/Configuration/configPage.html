@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>RomM</title>
+</head>
+<body>
+    <div id="rommConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="rommConfigForm">
+                    <h2 class="sectionTitle">RomM</h2>
+                    <p>Everybody plays as one shared RomM account, so save states are shared. The password is never sent to browsers.</p>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="rommUrl">RomM URL (from the Jellyfin server)</label>
+                        <input id="rommUrl" name="rommUrl" type="url" is="emby-input" required />
+                        <div class="fieldDescription">The address the Jellyfin server uses to reach RomM, for example http://romm:8080 or http://192.0.2.10:8080</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="rommPublicUrl">RomM public URL</label>
+                        <input id="rommPublicUrl" name="rommPublicUrl" type="url" is="emby-input" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="rommUsername">RomM username</label>
+                        <input id="rommUsername" name="rommUsername" type="text" is="emby-input" autocomplete="off" required />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="rommPassword">RomM password</label>
+                        <input id="rommPassword" name="rommPassword" type="password" is="emby-input" autocomplete="new-password" />
+                        <div class="fieldDescription" id="rommPasswordState">Leave empty to keep the saved password.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="allowSharedAccount" name="allowSharedAccount" type="checkbox" is="emby-checkbox" />
+                            <span>Unlinked users play as the shared account</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Off: everyone must link their own RomM account (Play asks for a RomM pair code).</div>
+                    </div>
+
+                    <h2 class="sectionTitle">Linked RomM accounts</h2>
+                    <p>Each person links their own RomM account from the Play button with a RomM pair code; their saves go to that account. Tokens are never shown here.</p>
+                    <table id="rommLinks" class="detailTable" style="width:100%;margin-bottom:1.5em">
+                        <thead><tr><th style="text-align:left">Jellyfin user</th><th style="text-align:left">RomM account</th><th style="text-align:left">Linked</th><th></th></tr></thead>
+                        <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
+                    </table>
+
+                    <h2 class="sectionTitle">Library</h2>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="libraryName">Library name</label>
+                        <input id="libraryName" name="libraryName" type="text" is="emby-input" required />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="libraryPath">Library folder</label>
+                        <input id="libraryPath" name="libraryPath" type="text" is="emby-input" required />
+                        <div class="fieldDescription">An absolute folder the plugin owns. Only folders it created ("[romm-N]") are ever deleted.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="jellyfinInternalUrl">Jellyfin URL (from the server itself)</label>
+                        <input id="jellyfinInternalUrl" name="jellyfinInternalUrl" type="url" is="emby-input" required />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="excludedPlatforms">Leave out platforms</label>
+                        <input id="excludedPlatforms" name="excludedPlatforms" type="text" is="emby-input" />
+                        <div class="fieldDescription">Comma separated RomM platform slugs, for example ps2,switch</div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="onlyPlayable" name="onlyPlayable" type="checkbox" is="emby-checkbox" />
+                            <span>Only games that can be played in the browser</span>
+                        </label>
+                    </div>
+
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                        <button is="emby-button" type="button" id="rommSyncNow" class="raised block emby-button">
+                            <span>Sync games now</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <script type="text/javascript">
+            (function () {
+                var pluginId = 'ac25f2ec-29df-498f-aa06-d412d05f3e6d';
+                var page = document.querySelector('#rommConfigPage');
+                var fields = ['rommUrl', 'rommPublicUrl', 'rommUsername', 'libraryName', 'libraryPath', 'jellyfinInternalUrl', 'excludedPlatforms'];
+                var configKey = function (id) { return id.charAt(0).toUpperCase() + id.slice(1); };
+
+                function loadLinks() {
+                    var body = page.querySelector('#rommLinks tbody');
+                    Promise.all([ApiClient.getJSON(ApiClient.getUrl('RomM/Accounts')), ApiClient.getUsers()]).then(function (results) {
+                        var links = results[0], users = {};
+                        results[1].forEach(function (u) { users[u.Id.replace(/-/g, '').toLowerCase()] = u.Name; });
+                        body.innerHTML = '';
+                        if (!links.length) {
+                            body.innerHTML = '<tr><td colspan="4">Nobody has linked a RomM account yet.</td></tr>';
+                            return;
+                        }
+                        links.forEach(function (link) {
+                            var row = document.createElement('tr');
+                            [users[link.jellyfinUserId] || link.jellyfinUserId, link.rommUsername, new Date(link.linkedAt).toLocaleString()].forEach(function (text) {
+                                var cell = document.createElement('td');
+                                cell.textContent = text;
+                                row.appendChild(cell);
+                            });
+                            var action = document.createElement('td');
+                            var unlink = document.createElement('button');
+                            unlink.type = 'button';
+                            unlink.setAttribute('is', 'emby-button');
+                            unlink.className = 'raised emby-button';
+                            unlink.textContent = 'Unlink';
+                            unlink.addEventListener('click', function () {
+                                ApiClient.ajax({ type: 'DELETE', url: ApiClient.getUrl('RomM/Accounts/' + link.jellyfinUserId) }).then(loadLinks, loadLinks);
+                            });
+                            action.appendChild(unlink);
+                            row.appendChild(action);
+                            body.appendChild(row);
+                        });
+                    }, function () {
+                        body.innerHTML = '<tr><td colspan="4">Could not load the linked accounts.</td></tr>';
+                    });
+                }
+
+                page.addEventListener('pageshow', function () {
+                    loadLinks();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        fields.forEach(function (id) { page.querySelector('#' + id).value = config[configKey(id)] || ''; });
+                        page.querySelector('#onlyPlayable').checked = config.OnlyPlayable;
+                        page.querySelector('#allowSharedAccount').checked = config.AllowSharedAccount;
+                        // Never put the stored password back into the page.
+                        page.querySelector('#rommPassword').value = '';
+                        page.querySelector('#rommPasswordState').textContent = config.RommPassword
+                            ? 'A password is saved. Leave empty to keep it.'
+                            : 'No password saved yet.';
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+                page.querySelector('#rommConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        fields.forEach(function (id) { config[configKey(id)] = page.querySelector('#' + id).value.trim(); });
+                        config.OnlyPlayable = page.querySelector('#onlyPlayable').checked;
+                        config.AllowSharedAccount = page.querySelector('#allowSharedAccount').checked;
+                        var password = page.querySelector('#rommPassword').value;
+                        if (password) {
+                            config.RommPassword = password;
+                        }
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+                    });
+                    return false;
+                });
+
+                page.querySelector('#rommSyncNow').addEventListener('click', function () {
+                    ApiClient.getScheduledTasks().then(function (tasks) {
+                        var task = tasks.filter(function (t) { return t.Key === 'RomMSync'; })[0];
+                        if (!task) {
+                            Dashboard.alert('The RomM sync task is not registered. Restart Jellyfin.');
+                            return;
+                        }
+                        ApiClient.startScheduledTask(task.Id).then(function () {
+                            Dashboard.alert('RomM sync started. Progress is under Dashboard, Scheduled Tasks.');
+                        });
+                    });
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

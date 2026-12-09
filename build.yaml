@@ -1,0 +1,18 @@
+---
+name: "RomM"
+guid: "ac25f2ec-29df-498f-aa06-d412d05f3e6d"
+version: "0.2.0.0"
+targetAbi: "10.11.0.0"
+framework: "net9.0"
+overview: "Browse and play RomM games in Jellyfin"
+description: >
+  Syncs a RomM game library into a Jellyfin "Games" library (covers, descriptions,
+  genres, release years) and plays the games in Jellyfin Web and Jellyfin Desktop
+  with RomM's EmulatorJS, through a server-side proxy that keeps RomM credentials
+  off the browser. Save states are stored in RomM.
+category: "General"
+owner: "slagathor34"
+artifacts:
+  - "Jellyfin.Plugin.RomM.dll"
+changelog: >
+  0.2.0.0: each person plays as their own RomM account (linked with a RomM pair code, no passwords); controller play in a TV browser (Select + Start exits, remote Back exits); the Android TV app shows where games play.
