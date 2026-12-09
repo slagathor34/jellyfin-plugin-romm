@@ -1,0 +1,20 @@
+[
+    {
+        "guid": "ac25f2ec-29df-498f-aa06-d412d05f3e6d",
+        "name": "RomM",
+        "description": "Syncs a RomM game library into a Jellyfin \"Games\" library (covers, descriptions, genres, release years) and plays the games in Jellyfin Web and Jellyfin Desktop with RomM's EmulatorJS, through a server-side proxy that keeps RomM credentials off the browser. Save states are stored in RomM.\n",
+        "overview": "Browse and play RomM games in Jellyfin",
+        "owner": "slagathor34",
+        "category": "General",
+        "versions": [
+            {
+                "version": "0.2.1.0",
+                "changelog": "0.2.1.0: first public release: no built-in server addresses (enter the RomM URL in the settings), install from the GitHub repository manifest; per-person RomM accounts and TV controller play from 0.2.0.0.\n",
+                "targetAbi": "10.11.0.0",
+                "sourceUrl": "https://github.com/slagathor34/jellyfin-plugin-romm/releases/download/v0.2.1.0/romm_0.2.1.0.zip",
+                "checksum": "c6285773e4fc4a34be41190ad8eb82a5",
+                "timestamp": "2026-12-09T01:28:11Z"
+            }
+        ]
+    }
+]
